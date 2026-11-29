@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quaternion Rotator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --ui: #1a1a1e; --accent: #00f2ff; --text: #e0e0e0; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Mono', monospace; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .back-link { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.8rem; border: 1px solid var(--accent); padding: 5px 10px; }
+        .container { margin-top: 80px; width: 90%; max-width: 600px; background: var(--ui); padding: 2rem; border-radius: 8px; border: 1px solid #333; }
+        h1 { margin: 0 0 1rem 0; font-size: 1.5rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; font-size: 0.7rem; margin-bottom: 0.5rem; opacity: 0.7; }
+        input { width: 100%; background: #000; border: 1px solid #444; color: var(--accent); padding: 10px; box-sizing: border-box; font-family: inherit; }
+        .result { background: #000; padding: 1rem; border-left: 4px solid var(--accent); font-size: 0.9rem; word-break: break-all; }
+        .pixel-art { width: 64px; height: 64px; background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HeAAAAQlBMVEUAAAD///////////////////////////////////////////////////////////////////////////+4K2/kAAAAEHRSTlMAECBAUGBwgY6es7rK29/xSg4QAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAzSURBVEjH7c0xAQAAAMKg9U9tDB8gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4DDeAAARmH5JkAAAAASUVORK5CYII='); image-rendering: pixelated; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <a href="../index.html" class="back-link">← /grow</a>
+    
+    <div class="container">
+        <div class="pixel-art"></div>
+        <h1>Quaternion Rotator</h1>
+        <p style="font-size: 0.8rem; opacity: 0.6;">Compose rotation Q1 and Q2. Quaternion = [w, x, y, z]</p>
+        
+        <div class="input-group">
+            <label>Q1 (w, x, y, z)</label>
+            <input type="text" id="q1" value="1, 0, 0, 0" placeholder="1, 0, 0, 0">
+        </div>
+        <div class="input-group">
+            <label>Q2 (w, x, y, z)</label>
+            <input type="text" id="q2" value="0.707, 0.707, 0, 0" placeholder="0.707, 0.707, 0, 0">
+        </div>
+        
+        <label>Result (Q2 * Q1)</label>
+        <div class="result" id="output">Calculate...</div>
+    </div>
+
+    <script>
+        function multiply(q1, q2) {
+            return [
+                q2[0]*q1[0] - q2[1]*q1[1] - q2[2]*q1[2] - q2[3]*q1[3],
+                q2[0]*q1[1] + q2[1]*q1[0] + q2[2]*q1[3] - q2[3]*q1[2],
+                q2[0]*q1[2] - q2[1]*q1[3] + q2[2]*q1[0] + q2[3]*q1[1],
+                q2[0]*q1[3] + q2[1]*q1[2] - q2[2]*q1[1] + q2[3]*q1[0]
+            ];
+        }
+
+        function update() {
+            try {
+                const q1 = document.getElementById('q1').value.split(',').map(Number);
+                const q2 = document.getElementById('q2').value.split(',').map(Number);
+                const res = multiply(q1, q2);
+                document.getElementById('output').innerText = `[${res.map(n => n.toFixed(4)).join(', ')}]`;
+            } catch(e) {
+                document.getElementById('output').innerText = "Invalid input format.";
+            }
+        }
+
+        document.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+        update();
+    </script>
+</body>
+</html>
