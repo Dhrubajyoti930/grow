@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steiner Chain Rings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a0c;
+            color: #e0e0e0;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        #back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #555;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+            z-index: 10;
+        }
+        #back-link:hover { color: #fff; }
+        canvas {
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));
+        }
+        .ui {
+            position: absolute;
+            bottom: 30px;
+            text-align: center;
+            pointer-events: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 10px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<a id="back-link" href="../index.html">← /grow</a>
+<canvas id="canvas"></canvas>
+<div class="ui">Click to shift orientation</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, n = 8, angle = 0;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousedown', () => n = 3 + Math.floor(Math.random() * 12));
+
+    function draw() {
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0, 0, width, height);
+
+        const R = Math.min(width, height) * 0.35;
+        const r = (R * Math.sin(Math.PI / n)) / (1 + Math.sin(Math.PI / n));
+        const orbit = R - r;
+        
+        ctx.strokeStyle = '#222';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(width/2, height/2, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#444';
+        ctx.beginPath();
+        ctx.arc(width/2, height/2, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < n; i++) {
+            const theta = (i / n) * Math.PI * 2 + angle;
+            const x = width/2 + orbit * Math.cos(theta);
+            const y = height/2 + orbit * Math.sin(theta);
+            
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.strokeStyle = `hsl(${(i * 360 / n + angle * 50) % 360}, 60%, 50%)`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            ctx.fill();
+        }
+
+        angle += 0.01;
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+</script>
+</body>
+</html>
