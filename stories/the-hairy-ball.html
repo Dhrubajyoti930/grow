@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hairy Ball</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #00f2ff;
+            --text: #e0e0e0;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        #nav {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+        a { color: var(--accent); text-decoration: none; font-size: 0.9rem; letter-spacing: 1px; }
+        .container { max-width: 600px; padding: 80px 20px; text-align: center; }
+        h1 { font-size: 3rem; margin-bottom: 2rem; color: var(--accent); text-transform: uppercase; letter-spacing: 4px; }
+        p { line-height: 1.8; font-weight: 300; font-size: 1.1rem; margin-bottom: 2rem; }
+        canvas { 
+            cursor: move; 
+            background: radial-gradient(circle at center, #1a1a20, #0a0a0c);
+            border: 1px solid #333;
+            border-radius: 50%;
+            touch-action: none;
+        }
+        .pixel-art {
+            image-rendering: pixelated;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="nav"><a href="../index.html">← /grow</a></div>
+
+    <div class="container">
+        <h1>The Hairy Ball</h1>
+        <p>Topology whispers a curious truth: if you try to comb the hair on a sphere perfectly flat, there will always be a cowlick. A point where the wind stops. A singularity.</p>
+        
+        <canvas id="globe" width="300" height="300"></canvas>
+        
+        <p style="margin-top:2rem; font-style: italic;">"You cannot comb the hair on a billiard ball without creating at least one tuft."</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('globe');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+
+        function draw() {
+            ctx.clearRect(0, 0, 300, 300);
+            ctx.strokeStyle = '#00f2ff';
+            ctx.lineWidth = 1.5;
+
+            const centerX = 150;
+            const centerY = 150;
+            const radius = 120;
+
+            // Draw sphere boundary
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Draw vector field (wind)
+            for(let i = 0; i < 12; i++) {
+                for(let j = 0; j < 12; j++) {
+                    const x = (i / 11) * 200 - 100;
+                    const y = (j / 11) * 200 - 100;
+                    
+                    if(x*x + y*y < radius * radius - 200) {
+                        const vx = -y * Math.sin(angle);
+                        const vy = x * Math.cos(angle);
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(centerX + x, centerY + y);
+                        ctx.lineTo(centerX + x + vx/5, centerY + y + vy/5);
+                        ctx.stroke();
+                    }
+                }
+            }
+            angle += 0.02;
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
