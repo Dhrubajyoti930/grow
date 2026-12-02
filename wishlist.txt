@@ -178,7 +178,7 @@
 [tool]  Quaternion Rotator    — compose two rotations without gimbal lock using hypercomplex math  ✅
 [art]   Steiner Chain Rings   — circles rolling inside a ring, each tangent to its neighbors  ✅
 [story] The Hairy Ball        — the topological theorem proving wind always has a still point  ✅
-[game]  Phantom Force         — bait opponents into mistimed swings using invisible movement delay
+[game]  Phantom Force         — bait opponents into mistimed swings using invisible movement delay  ✅
 [tool]  Runge-Kutta Stepper   — visualize ODE integration error shrinking with smaller step sizes
 [art]   Torus Knot Ribbon     — parametric p,q knot wound around an invisible donut surface
 [story] The Longitude Problem — how a Yorkshire clockmaker finally let ships know where they were

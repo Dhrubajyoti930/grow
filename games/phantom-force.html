@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phantom Force</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #0a0a0c; color: #e0e0e0; font-family: 'Space Grotesk', sans-serif; overflow: hidden; touch-action: none; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: #555; text-decoration: none; font-size: 12px; z-index: 10; transition: color 0.3s; }
+        #back-link:hover { color: #fff; }
+        #game-ui { position: absolute; top: 20px; right: 20px; text-align: right; pointer-events: none; }
+        #status { font-size: 24px; font-weight: 600; color: #00ffcc; text-transform: uppercase; letter-spacing: 2px; }
+        #canvas { display: block; }
+        #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.8); z-index: 5; }
+        button { background: transparent; border: 1px solid #00ffcc; color: #00ffcc; padding: 15px 30px; cursor: pointer; font-family: inherit; transition: all 0.3s; }
+        button:hover { background: #00ffcc; color: #000; }
+    </style>
+</head>
+<body>
+    <a id="back-link" href="../index.html">← /grow</a>
+    <div id="game-ui"><div id="status">PHANTOM FORCE</div><div id="score">SCORE: 0</div></div>
+    <div id="overlay">
+        <h1>PHANTOM FORCE</h1>
+        <p>TAP TO PHASE. BAIT THE RED ORBS. DO NOT COLLIDE.</p>
+        <button onclick="startGame()">INITIALIZE</button>
+    </div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const overlay = document.getElementById('overlay');
+        
+        let w, h, player, enemies, score, gameActive, phaseDelay;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.onresize = resize;
+        resize();
+
+        function startGame() {
+            player = { x: w/2, y: h/2, targetX: w/2, targetY: h/2, size: 8, phase: 0 };
+            enemies = [];
+            score = 0;
+            phaseDelay = 0;
+            gameActive = true;
+            overlay.style.display = 'none';
+            loop();
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            player.targetX = e.clientX;
+            player.targetY = e.clientY;
+        });
+
+        window.addEventListener('pointerdown', () => { phaseDelay = 20; });
+
+        function loop() {
+            if (!gameActive) return;
+            ctx.fillStyle = '#0a0a0c';
+            ctx.fillRect(0, 0, w, h);
+
+            if (phaseDelay > 0) phaseDelay--;
+            
+            // Laggy movement simulation
+            player.x += (player.targetX - player.x) * (phaseDelay > 0 ? 0.02 : 0.2);
+            player.y += (player.targetY - player.y) * (phaseDelay > 0 ? 0.02 : 0.2);
+
+            // Draw player
+            ctx.fillStyle = phaseDelay > 0 ? '#ff0055' : '#00ffcc';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size, 0, Math.PI*2);
+            ctx.fill();
+
+            // Spawn enemies
+            if (Math.random() < 0.03) {
+                enemies.push({ x: Math.random()*w, y: Math.random()*h, speed: 1 + score/500 });
+            }
+
+            enemies.forEach((e, i) => {
+                const dx = player.x - e.x;
+                const dy = player.y - e.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                e.x += (dx/dist) * e.speed;
+                e.y += (dy/dist) * e.speed;
+
+                ctx.strokeStyle = '#ff3300';
+                ctx.strokeRect(e.x-5, e.y-5, 10, 10);
+
+                if (dist < 15 && phaseDelay === 0) {
+                    gameActive = false;
+                    overlay.style.display = 'flex';
+                } else if (dist < 15 && phaseDelay > 0) {
+                    enemies.splice(i, 1);
+                    score += 100;
+                    scoreEl.innerText = 'SCORE: ' + score;
+                }
+            });
+
+            requestAnimationFrame(loop);
+        }
+    </script>
+</body>
+</html>
