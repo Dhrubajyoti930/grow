@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runge-Kutta Stepper</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: #16161a;
+            --accent: #00ff9d;
+            --text: #e0e0e0;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #nav { position: absolute; top: 20px; left: 20px; }
+        a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+        .container { width: 90%; max-width: 800px; margin-top: 80px; }
+        canvas { background: var(--panel); border: 1px solid #333; width: 100%; border-radius: 8px; cursor: crosshair; }
+        .controls { background: var(--panel); padding: 20px; border-radius: 8px; margin-top: 20px; display: grid; gap: 15px; }
+        input[type=range] { width: 100%; accent-color: var(--accent); }
+        .stats { display: flex; justify-content: space-between; font-family: monospace; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<div id="nav"><a href="../index.html">← /grow</a></div>
+
+<div class="container">
+    <h2>Runge-Kutta (RK4) Stepper</h2>
+    <canvas id="canvas" height="300"></canvas>
+    <div class="controls">
+        <label>Step Size (h): <input type="range" id="stepRange" min="0.01" max="0.5" step="0.01" value="0.2"></label>
+        <div class="stats">
+            <span>Integration: Harmonic Oscillator</span>
+            <span id="errorVal">Error: 0.000</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const stepRange = document.getElementById('stepRange');
+    const errorVal = document.getElementById('errorVal');
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const h = parseFloat(stepRange.value);
+        const duration = 20;
+        const pts = [];
+        const exact = [];
+        
+        // State: [position, velocity]
+        let s = [1, 0]; 
+        
+        for(let t=0; t<duration; t+=h) {
+            pts.push({x: t * 40, y: 150 - s[0] * 100});
+            exact.push({x: t * 40, y: 150 - Math.cos(t) * 100});
+            
+            // RK4 calculation for y'' = -y
+            const f = (s) => [s[1], -s[0]];
+            const k1 = f(s);
+            const k2 = f([s[0] + h*k1[0]/2, s[1] + h*k1[1]/2]);
+            const k3 = f([s[0] + h*k2[0]/2, s[1] + h*k2[1]/2]);
+            const k4 = f([s[0] + h*k3[0], s[1] + h*k3[1]]);
+            
+            s[0] += (h/6) * (k1[0] + 2*k2[0] + 2*k3[0] + k4[0]);
+            s[1] += (h/6) * (k1[1] + 2*k2[1] + 2*k3[1] + k4[1]);
+        }
+
+        // Draw Exact
+        ctx.beginPath();
+        ctx.strokeStyle = '#444';
+        exact.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        // Draw RK4
+        ctx.beginPath();
+        ctx.strokeStyle = '#00ff9d';
+        ctx.lineWidth = 2;
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        errorVal.innerText = `Error vs Exact: ${(Math.abs(s[0] - Math.cos(duration))).toFixed(4)}`;
+    }
+
+    stepRange.oninput = draw;
+    window.onload = draw;
+    canvas.width = canvas.offsetWidth;
+</script>
+
+</body>
+</html>
