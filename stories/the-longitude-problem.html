@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Longitude Problem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b0d;
+            --text: #d1d5db;
+            --gold: #c5a059;
+            --accent: #2d3436;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .back-link {
+            display: block;
+            margin-bottom: 40px;
+            color: var(--gold);
+            text-decoration: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold);
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 20px;
+        }
+
+        .clock-art {
+            font-size: 40px;
+            text-align: center;
+            margin: 30px 0;
+            filter: drop-shadow(0 0 10px rgba(197, 160, 89, 0.2));
+        }
+
+        .story-section {
+            margin-bottom: 2rem;
+            font-size: 1.2rem;
+        }
+
+        #game {
+            background: #15171a;
+            padding: 20px;
+            border-left: 3px solid var(--gold);
+            margin-top: 30px;
+        }
+
+        button {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: var(--gold);
+            color: var(--bg);
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="../index.html" class="back-link">← /grow</a>
+    
+    <h1>The Longitude Problem</h1>
+    
+    <div class="clock-art">⌛</div>
+
+    <div id="story">
+        <div class="story-section">
+            In the 18th century, the greatest minds in England were baffled. Ships could track latitude by the sun, but finding their position East or West was a deadly guessing game. Sailors relied on "dead reckoning," often leading to catastrophic wrecks on jagged coastlines.
+        </div>
+        <div class="story-section">
+            Enter John Harrison, a self-taught carpenter and clockmaker from Yorkshire. He didn't look to the stars like the astronomers; he looked to the mechanics of time.
+        </div>
+    </div>
+
+    <div id="game">
+        <p id="challenge">Can you keep the pendulum steady on a ship rocking in the Atlantic? Click the button at the right time to synchronize the mechanism.</p>
+        <button id="actionBtn" onclick="gameLogic()">Sync Clock</button>
+        <p id="feedback"></p>
+    </div>
+</div>
+
+<script>
+    let clicks = 0;
+    const btn = document.getElementById('actionBtn');
+    const feedback = document.getElementById('feedback');
+
+    function gameLogic() {
+        clicks++;
+        if (clicks === 1) {
+            feedback.innerText = "The gears begin to hum... steady the balance.";
+            btn.innerText = "Hold Pressure";
+        } else if (clicks === 2) {
+            feedback.innerText = "The brass escapement catches. Harrison's H4 marine chronometer is ticking perfectly.";
+            btn.innerText = "Final Adjustment";
+        } else {
+            feedback.innerText = "Success! The time remains constant despite the motion of the waves. You have solved the Longitude Problem.";
+            btn.disabled = true;
+            btn.style.opacity = "0.3";
+            const p = document.createElement('p');
+            p.innerHTML = "<i>History remembers: Harrison's invention allowed humanity to navigate the globe with precision.</i>";
+            document.getElementById('game').appendChild(p);
+        }
+    }
+</script>
+
+</body>
+</html>
