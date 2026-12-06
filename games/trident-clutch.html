@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trident Clutch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #0a0a0c; color: #e0e0e0; font-family: 'Space Grotesk', sans-serif; overflow: hidden; touch-action: none; user-select: none; }
+        #ui { position: absolute; top: 0; left: 0; width: 100%; padding: 20px; box-sizing: border-box; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+        a { color: #555; text-decoration: none; font-size: 14px; pointer-events: auto; transition: 0.3s; }
+        a:hover { color: #fff; }
+        canvas { display: block; cursor: crosshair; }
+        #hud { position: absolute; bottom: 30px; width: 100%; text-align: center; font-size: 12px; letter-spacing: 2px; color: #444; }
+    </style>
+</head>
+<body>
+
+<div id="ui">
+    <a href="../index.html">← /grow</a>
+    <div id="score">SCORE: 0</div>
+</div>
+<div id="hud">TAP TO THROW TRIDENT</div>
+<canvas id="game"></canvas>
+
+<script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    let width, height, score = 0;
+    let arrows = [], trident = null;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Arrow {
+        constructor() {
+            this.x = width + 50;
+            this.y = Math.random() * (height - 100) + 50;
+            this.speed = 5 + (score / 5);
+            this.active = true;
+        }
+        update() { this.x -= this.speed; if (this.x < -50) this.active = false; }
+        draw() {
+            ctx.strokeStyle = '#ff3e3e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.x + 40, this.y);
+            ctx.stroke();
+        }
+    }
+
+    class Trident {
+        constructor(tx, ty) {
+            this.x = width / 2;
+            this.y = height;
+            this.tx = tx;
+            this.ty = ty;
+            this.angle = Math.atan2(ty - this.y, tx - this.x);
+            this.speed = 20;
+            this.vx = Math.cos(this.angle) * this.speed;
+            this.vy = Math.sin(this.angle) * this.speed;
+            this.active = true;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.active = false;
+        }
+        draw() {
+            ctx.strokeStyle = '#00f2ff';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.x + Math.cos(this.angle) * 30, this.y + Math.sin(this.angle) * 30);
+            ctx.stroke();
+        }
+    }
+
+    window.addEventListener('pointerdown', (e) => {
+        trident = new Trident(e.clientX, e.clientY);
+    });
+
+    function loop() {
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0, 0, width, height);
+
+        if (Math.random() < 0.02) arrows.push(new Arrow());
+
+        arrows.forEach((a, i) => {
+            a.update();
+            a.draw();
+            if (!a.active) arrows.splice(i, 1);
+        });
+
+        if (trident) {
+            trident.update();
+            trident.draw();
+            arrows.forEach((a, i) => {
+                const dist = Math.hypot(a.x - trident.x, a.y - trident.y);
+                if (dist < 30) {
+                    arrows.splice(i, 1);
+                    trident.active = false;
+                    score++;
+                    scoreEl.innerText = `SCORE: ${score}`;
+                }
+            });
+            if (!trident.active) trident = null;
+        }
+        requestAnimationFrame(loop);
+    }
+    loop();
+</script>
+</body>
+</html>
