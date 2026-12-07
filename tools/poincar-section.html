@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poincaré Section</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --accent: #00ff9d; --dim: #444; }
+        body { margin: 0; background: var(--bg); color: #ccc; font-family: 'IBM Plex Mono', monospace; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        header { padding: 20px; z-index: 10; position: absolute; }
+        a { color: var(--accent); text-decoration: none; font-size: 0.8rem; letter-spacing: 1px; }
+        #canvas-container { flex-grow: 1; position: relative; cursor: crosshair; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .ui { position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.8); padding: 15px; border: 1px solid var(--dim); border-radius: 4px; pointer-events: none; }
+        h1 { margin: 0 0 5px 0; font-size: 1rem; color: #fff; }
+        p { margin: 0; font-size: 0.7rem; color: var(--dim); }
+    </style>
+</head>
+<body>
+
+<header><a href="../index.html">← /grow</a></header>
+
+<div id="canvas-container">
+    <canvas id="canvas"></canvas>
+</div>
+
+<div class="ui">
+    <h1>Poincaré Section</h1>
+    <p>Lorentz Attractor (σ=10, ρ=28, β=8/3)</p>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    let x = 0.1, y = 0, z = 0;
+    const sigma = 10, rho = 28, beta = 8/3;
+    const dt = 0.01;
+    let points = [];
+    const maxPoints = 5000;
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function update() {
+        for(let i = 0; i < 5; i++) {
+            let dx = sigma * (y - x) * dt;
+            let dy = (x * (rho - z) - y) * dt;
+            let dz = (x * y - beta * z) * dt;
+            
+            x += dx; y += dy; z += dz;
+
+            // Poincaré section at z = 20
+            if (Math.abs(z - 20) < 0.1) {
+                points.push({x: x * 10, y: y * 10});
+                if(points.length > 500) points.shift();
+            }
+        }
+    }
+
+    function draw() {
+        ctx.fillStyle = 'rgba(10, 10, 12, 0.2)';
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = '#00ff9d';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        points.forEach((p, i) => {
+            const px = width/2 + p.x;
+            const py = height/2 + p.y;
+            if(i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Draw points
+        ctx.fillStyle = '#fff';
+        points.forEach(p => {
+            ctx.fillRect(width/2 + p.x, height/2 + p.y, 2, 2);
+        });
+
+        update();
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+</script>
+</body>
+</html>
