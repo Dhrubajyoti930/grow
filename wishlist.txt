@@ -184,7 +184,7 @@
 [story] The Longitude Problem — how a Yorkshire clockmaker finally let ships know where they were  ✅
 [game]  Trident Clutch        — parry incoming arrows mid-air with a precisely aimed riptide throw  ✅
 [tool]  Poincaré Section      — slice a 3D phase-space orbit to reveal hidden periodic structure  ✅
-[art]   Sunflower Phyllotaxis — seeds packing at the golden angle to maximize radial density
+[art]   Sunflower Phyllotaxis — seeds packing at the golden angle to maximize radial density  ✅
 [story] Project Orion         — the 1960s nuclear pulse spacecraft that could reach Alpha Centauri
 [game]  Enderman Farm Logic   — optimize XP yield by calculating teleportation aggro radii
 [tool]  Gram-Schmidt Process  — watch two skewed vectors rotate into a clean orthonormal basis
