@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enderman Farm Logic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --panel: #16161a; --accent: #2dcc70; --text: #e1e1e6; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        a { color: #666; text-decoration: none; font-size: 0.8rem; font-family: 'Press Start 2P', cursive; margin-bottom: 20px; align-self: flex-start; }
+        .container { max-width: 500px; width: 100%; background: var(--panel); padding: 2rem; border-radius: 8px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { font-family: 'Press Start 2P', cursive; font-size: 1rem; color: var(--accent); margin-bottom: 1.5rem; text-align: center; }
+        .field { margin-bottom: 1.5rem; }
+        label { display: block; font-size: 0.75rem; margin-bottom: 0.5rem; color: #888; }
+        input { width: 100%; background: #000; border: 1px solid #444; color: #fff; padding: 10px; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
+        .result { padding: 1rem; background: #000; border-left: 4px solid var(--accent); margin-top: 2rem; }
+        .val { font-size: 1.5rem; font-weight: bold; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <a href="../index.html">← /grow</a>
+
+    <div class="container">
+        <h1>ENDERMAN LOGIC</h1>
+        
+        <div class="field">
+            <label>Platform Radius (Blocks)</label>
+            <input type="number" id="radius" value="16" oninput="calculate()">
+        </div>
+        
+        <div class="field">
+            <label>Aggro Delay (Ticks)</label>
+            <input type="number" id="ticks" value="40" oninput="calculate()">
+        </div>
+
+        <div class="result">
+            <label>Theoretical XP/Min</label>
+            <div id="output" class="val">0</div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const r = parseFloat(document.getElementById('radius').value) || 0;
+            const t = parseFloat(document.getElementById('ticks').value) || 1;
+            
+            // Logic: Area determines spawn density, delay determines kill cycle
+            // Enderman XP per kill = 5. Logic simplified for game-feel simulation
+            const density = Math.min(r * r * 0.15, 100);
+            const cycleSpeed = 1200 / Math.max(t, 1); 
+            const xp = Math.floor(density * cycleSpeed * 0.8);
+            
+            document.getElementById('output').innerText = xp.toLocaleString() + " XP";
+        }
+        calculate();
+    </script>
+</body>
+</html>
