@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gram-Schmidt Process</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: #16161a;
+            --accent: #00f2ff;
+            --text: #e0e0e0;
+            --v1: #ff3e3e;
+            --v2: #3eff8b;
+        }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Space Mono', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        nav { width: 100%; padding: 20px; box-sizing: border-box; }
+        a { color: var(--accent); text-decoration: none; font-size: 0.8rem; letter-spacing: 1px; }
+        .container { text-align: center; max-width: 600px; padding: 20px; }
+        canvas {
+            background: var(--panel);
+            border: 2px solid #2a2a30;
+            border-radius: 8px;
+            cursor: crosshair;
+            touch-action: none;
+            max-width: 100%;
+            image-rendering: pixelated;
+        }
+        .controls { margin-top: 20px; padding: 20px; background: var(--panel); border-radius: 8px; }
+        h1 { margin: 0 0 10px 0; font-size: 1.5rem; color: var(--accent); }
+        p { font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px; }
+        input[type=range] { width: 100%; accent-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<nav><a href="../index.html">← /grow</a></nav>
+
+<div class="container">
+    <h1>Gram-Schmidt</h1>
+    <p>Drag to skew vectors. Adjust progress to orthogonalize.</p>
+    <canvas id="canvas" width="400" height="400"></canvas>
+    <div class="controls">
+        <label>Orthonormalization Progress</label>
+        <input type="range" id="progress" min="0" max="1" step="0.01" value="0">
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('progress');
+
+    let v1 = { x: 100, y: 0 };
+    let v2 = { x: 40, y: -80 };
+    let dragging = null;
+
+    function draw() {
+        ctx.clearRect(0, 0, 400, 400);
+        const t = parseFloat(slider.value);
+        const center = { x: 200, y: 200 };
+
+        // Math
+        const mag1 = Math.sqrt(v1.x**2 + v1.y**2);
+        const u1 = { x: v1.x / mag1, y: v1.y / mag1 };
+        
+        const proj = (v2.x * u1.x + v2.y * u1.y);
+        const ortho = { x: v2.x - proj * u1.x, y: v2.y - proj * u1.y };
+        const mag2 = Math.sqrt(ortho.x**2 + ortho.y**2);
+        const u2 = mag2 > 0 ? { x: ortho.x / mag2, y: ortho.y / mag2 } : { x: 0, y: 0 };
+
+        const cur1 = { x: v1.x * (1-t) + u1.x * 100 * t, y: v1.y * (1-t) + u1.y * 100 * t };
+        const cur2 = { x: v2.x * (1-t) + u2.x * 100 * t, y: v2.y * (1-t) + u2.y * 100 * t };
+
+        // Draw Axes
+        ctx.strokeStyle = '#333';
+        ctx.beginPath();
+        ctx.moveTo(200, 0); ctx.lineTo(200, 400);
+        ctx.moveTo(0, 200); ctx.lineTo(400, 200);
+        ctx.stroke();
+
+        const drawVec = (v, color) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y);
+            ctx.lineTo(center.x + v.x, center.y + v.y);
+            ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.fillRect(center.x + v.x - 3, center.y + v.y - 3, 6, 6);
+        };
+
+        drawVec(cur1, '#ff3e3e');
+        drawVec(cur2, '#3eff8b');
+        requestAnimationFrame(draw);
+    }
+
+    canvas.addEventListener('mousedown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left - 200;
+        const my = e.clientY - rect.top - 200;
+        if(Math.hypot(mx - v1.x, my - v1.y) < 20) dragging = 'v1';
+        else if(Math.hypot(mx - v2.x, my - v2.y) < 20) dragging = 'v2';
+    });
+
+    window.addEventListener('mousemove', e => {
+        if(!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        if(dragging === 'v1') { v1.x = e.clientX - rect.left - 200; v1.y = e.clientY - rect.top - 200; }
+        else { v2.x = e.clientX - rect.left - 200; v2.y = e.clientY - rect.top - 200; }
+    });
+
+    window.addEventListener('mouseup', () => dragging = null);
+    draw();
+</script>
+
+</body>
+</html>

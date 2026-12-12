@@ -187,7 +187,7 @@
 [art]   Sunflower Phyllotaxis — seeds packing at the golden angle to maximize radial density  ✅
 [story] Project Orion         — the 1960s nuclear pulse spacecraft that could reach Alpha Centauri  ✅
 [game]  Enderman Farm Logic   — optimize XP yield by calculating teleportation aggro radii  ✅
-[tool]  Gram-Schmidt Process  — watch two skewed vectors rotate into a clean orthonormal basis
+[tool]  Gram-Schmidt Process  — watch two skewed vectors rotate into a clean orthonormal basis  ✅
 [art]   Tessellation Morph    — Escher lizards smoothly transitioning into fish and back again
 [story] The Great Filter      — Fermi's silence explained by one terrifying evolutionary bottleneck
 [game]  Sculk Sensor Trap     — route vibration signals through calibrated sensors to trigger TNT
