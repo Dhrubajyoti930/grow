@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tessellation Morph</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --accent: #00f2ff; }
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); font-family: 'Space Grotesk', sans-serif; color: #fff; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.9rem; z-index: 10; opacity: 0.7; transition: 0.3s; }
+        #back-link:hover { opacity: 1; }
+        canvas { display: block; cursor: crosshair; }
+        .ui { position: absolute; bottom: 30px; width: 100%; text-align: center; pointer-events: none; font-weight: 300; letter-spacing: 2px; text-transform: uppercase; font-size: 0.7rem; opacity: 0.5; }
+    </style>
+</head>
+<body>
+    <a href="../index.html" id="back-link">← /grow</a>
+    <div class="ui">Click to shift the morph</div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, morph = 0;
+        let targetMorph = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousedown', () => targetMorph = targetMorph === 0 ? 1 : 0);
+        resize();
+
+        function drawShape(x, y, size, type) {
+            ctx.beginPath();
+            if (type < 0.5) { // Lizard-ish
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + size, y - size * 0.2);
+                ctx.lineTo(x + size * 1.2, y + size * 0.5);
+                ctx.lineTo(x + size * 0.5, y + size * 0.8);
+            } else { // Fish-ish
+                ctx.arc(x, y, size * 0.6, 0, Math.PI * 2);
+                ctx.moveTo(x - size * 0.5, y);
+                ctx.lineTo(x - size * 1.2, y - size * 0.3);
+                ctx.lineTo(x - size * 1.2, y + size * 0.3);
+            }
+            ctx.strokeStyle = `hsl(${200 + type * 100}, 80%, 60%)`;
+            ctx.stroke();
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 12, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+            
+            morph += (targetMorph - morph) * 0.05;
+            
+            const gridSize = 100;
+            for (let x = 0; x < width + gridSize; x += gridSize) {
+                for (let y = 0; y < height + gridSize; y += gridSize) {
+                    const noise = Math.sin(x * 0.01 + morph * 5) * Math.cos(y * 0.01);
+                    drawShape(x, y, 40, morph + (noise * 0.1));
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
