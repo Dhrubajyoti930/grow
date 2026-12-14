@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Filter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --text: #d1d1d1; --accent: #4ade80; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .back-link { position: fixed; top: 20px; left: 20px; color: #555; text-decoration: none; font-size: 0.8rem; font-family: monospace; transition: 0.3s; }
+        .back-link:hover { color: var(--accent); }
+        #container { max-width: 600px; padding: 20px; text-align: center; }
+        #story { font-family: 'Courier Prime', monospace; line-height: 1.6; min-height: 200px; margin-bottom: 30px; }
+        button { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 10px 20px; cursor: pointer; font-family: 'Inter', sans-serif; transition: 0.3s; }
+        button:hover { background: var(--accent); color: var(--bg); }
+        .pixel-art { width: 120px; height: 120px; margin: 0 auto 20px; image-rendering: pixelated; border: 1px solid #333; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<a href="../index.html" class="back-link">← /grow</a>
+
+<div id="container">
+    <div id="visual">
+        <canvas id="pixelCanvas" class="pixel-art" width="30" height="30"></canvas>
+    </div>
+    <div id="story"></div>
+    <button id="nextBtn">Analyze signal...</button>
+</div>
+
+<script>
+    const ctx = document.getElementById('pixelCanvas').getContext('2d');
+    const storyEl = document.getElementById('story');
+    const btn = document.getElementById('nextBtn');
+    
+    let step = 0;
+    const story = [
+        "The universe is an ocean, teeming with potential. The silence is not an absence of life, but a recurring tombstone.",
+        "We searched for radio waves. We looked for Dyson spheres. We found nothing but static.",
+        "We finally decoded the pattern in the deep-space background radiation. It wasn't a broadcast. It was a warning.",
+        "The Great Filter is not biological. It isn't war or climate. It is the moment a civilization realizes they are not alone.",
+        "And the moment they realize, they are harvested. Silence is the only camouflage that works.",
+        "We have stopped broadcasting. We have extinguished the lights. We are hiding in the dark. Pray they don't look back."
+    ];
+
+    function drawPixel(color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 30, 30);
+    }
+
+    function update() {
+        if(step < story.length) {
+            storyEl.innerText = story[step];
+            drawPixel(step % 2 === 0 ? '#1a1a1e' : '#4ade80');
+            step++;
+            if(step === story.length) btn.innerText = "Accept Reality";
+        } else {
+            location.reload();
+        }
+    }
+
+    btn.addEventListener('click', update);
+    drawPixel('#1a1a1e');
+</script>
+</body>
+</html>
