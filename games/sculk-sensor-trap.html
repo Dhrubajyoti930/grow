@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sculk Sensor Trap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root { --sculk: #00ffcc; --dark: #0a0a0c; --tnt: #ff4400; }
+        body { margin: 0; background: var(--dark); color: #fff; font-family: 'Press Start 2P', cursive; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: var(--sculk); text-decoration: none; font-size: 10px; }
+        #game-container { width: 90vw; max-width: 600px; height: 400px; border: 4px solid #333; position: relative; background: #151518; overflow: hidden; touch-action: none; }
+        .grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(8, 1fr); height: 100%; gap: 1px; }
+        .cell { background: #1a1a1e; border: 1px solid #222; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+        .sculk { background: #004444; border: 2px solid var(--sculk); color: var(--sculk); font-size: 8px; }
+        .tnt { background: #441100; border: 2px solid var(--tnt); }
+        .active { animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        #ui { margin-top: 20px; text-align: center; font-size: 12px; }
+        #msg { color: var(--sculk); margin-top: 10px; height: 20px; }
+    </style>
+</head>
+<body>
+
+<a href="../index.html" id="back-link">← /grow</a>
+
+<div id="game-container">
+    <div class="grid" id="grid"></div>
+</div>
+
+<div id="ui">
+    <div>CALIBRATE THE PATH</div>
+    <div id="msg">Connect the source to the TNT</div>
+</div>
+
+<script>
+    const grid = document.getElementById('grid');
+    const msg = document.getElementById('msg');
+    let state = Array(80).fill(0); // 0: empty, 1: sculk, 2: tnt, 3: source
+    
+    function init() {
+        grid.innerHTML = '';
+        for(let i=0; i<80; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.id = i;
+            cell.onclick = () => toggleCell(i);
+            grid.appendChild(cell);
+        }
+        state[0] = 3; // Source
+        state[79] = 2; // TNT
+        render();
+    }
+
+    function toggleCell(id) {
+        if(id === 0 || id === 79) return;
+        state[id] = state[id] === 1 ? 0 : 1;
+        render();
+        checkWin();
+    }
+
+    function render() {
+        document.querySelectorAll('.cell').forEach((el, i) => {
+            el.className = 'cell';
+            el.innerHTML = '';
+            if(state[i] === 1) { el.classList.add('sculk'); el.innerText = 'S'; }
+            if(state[i] === 2) { el.classList.add('tnt'); el.innerText = 'TNT'; }
+            if(state[i] === 3) { el.style.background = '#00ffcc44'; el.innerText = '⚡'; }
+        });
+    }
+
+    function checkWin() {
+        // Simple BFS-like check
+        let connected = [0];
+        let changed = true;
+        while(changed) {
+            changed = false;
+            for(let i=0; i<80; i++) {
+                if(!connected.includes(i) && state[i] === 1) {
+                    let neighbors = [i-1, i+1, i-10, i+10];
+                    if(neighbors.some(n => connected.includes(n))) {
+                        connected.push(i);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        
+        let tntNeighbors = [69, 78];
+        if(tntNeighbors.some(n => connected.includes(n))) {
+            msg.innerText = "BOOM! SUCCESS!";
+            document.querySelector('.tnt').style.background = 'var(--tnt)';
+            document.querySelector('.tnt').classList.add('active');
+        }
+    }
+
+    init();
+</script>
+</body>
+</html>

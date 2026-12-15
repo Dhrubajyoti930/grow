@@ -190,7 +190,7 @@
 [tool]  Gram-Schmidt Process  — watch two skewed vectors rotate into a clean orthonormal basis  ✅
 [art]   Tessellation Morph    — Escher lizards smoothly transitioning into fish and back again  ✅
 [story] The Great Filter      — Fermi's silence explained by one terrifying evolutionary bottleneck  ✅
-[game]  Sculk Sensor Trap     — route vibration signals through calibrated sensors to trigger TNT
+[game]  Sculk Sensor Trap     — route vibration signals through calibrated sensors to trigger TNT  ✅
 [tool]  Phase Portrait Tracer — draw nullclines on a 2D system and watch equilibria emerge
 [art]   Hexagonal Automata    — triangular grid Game of Life with six-neighbor birth rules
 [story] The Mpemba Effect II  — quantum tunneling as the real explanation for anomalous freezing
