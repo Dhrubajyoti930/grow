@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase Portrait Tracer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --accent: #00ff9d; --panel: #16161a; --text: #d1d1d1; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Mono', monospace; overflow: hidden; display: flex; flex-direction: column; align-items: center; height: 100vh; }
+        #back-link { position: absolute; top: 15px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.8rem; z-index: 10; }
+        #controls { width: 100%; max-width: 800px; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; background: var(--panel); border-bottom: 1px solid #333; }
+        .input-group { display: flex; flex-direction: column; }
+        input { background: #000; border: 1px solid #444; color: var(--accent); padding: 8px; border-radius: 4px; font-family: inherit; }
+        canvas { touch-action: none; cursor: crosshair; flex-grow: 1; width: 100%; max-width: 800px; }
+        label { font-size: 0.7rem; margin-bottom: 4px; text-transform: uppercase; color: #888; }
+    </style>
+</head>
+<body>
+
+    <a id="back-link" href="../index.html">← /grow</a>
+
+    <div id="controls">
+        <div class="input-group"><label>dx/dt = f(x,y)</label><input id="eqX" value="y" oninput="draw()"></div>
+        <div class="input-group"><label>dy/dt = g(x,y)</label><input id="eqY" value="-x - 0.2*y" oninput="draw()"></div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+
+        function resize() {
+            w = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+            h = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0a0a0c';
+            ctx.fillRect(0, 0, w, h);
+            
+            const eqX = document.getElementById('eqX').value;
+            const eqY = document.getElementById('eqY').value;
+            const f = new Function('x', 'y', `return ${eqX}`);
+            const g = new Function('x', 'y', `return ${eqY}`);
+
+            const scale = 40;
+            const step = 25;
+
+            // Draw Vector Field
+            ctx.strokeStyle = '#333';
+            for (let i = 0; i < w; i += step) {
+                for (let j = 0; j < h; j += step) {
+                    let x = (i - w/2) / scale;
+                    let y = -(j - h/2) / scale;
+                    let dx = f(x, y), dy = g(x, y);
+                    ctx.beginPath();
+                    ctx.moveTo(i, j);
+                    ctx.lineTo(i + dx * 5, j - dy * 5);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw Nullclines
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#00ff9d';
+            ctx.beginPath();
+            for (let i = 0; i < w; i++) {
+                let x = (i - w/2) / scale;
+                for (let j = 0; j < h; j += 2) {
+                    let y = -(j - h/2) / scale;
+                    if (Math.abs(f(x, y)) < 0.1) ctx.fillRect(i, j, 2, 2);
+                }
+            }
+            ctx.strokeStyle = '#ff0055';
+            for (let i = 0; i < w; i++) {
+                let x = (i - w/2) / scale;
+                for (let j = 0; j < h; j += 2) {
+                    let y = -(j - h/2) / scale;
+                    if (Math.abs(g(x, y)) < 0.1) ctx.fillRect(i, j, 2, 2);
+                }
+            }
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+    </script>
+</body>
+</html>
