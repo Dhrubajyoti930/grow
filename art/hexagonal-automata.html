@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hexagonal Automata</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --text: #e0e0e0; --accent: #00f2ff; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.9rem; z-index: 10; opacity: 0.7; transition: 0.3s; }
+        #back-link:hover { opacity: 1; }
+        canvas { touch-action: none; cursor: crosshair; }
+        .ui { position: absolute; bottom: 30px; display: flex; gap: 15px; z-index: 10; }
+        button { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 8px 20px; cursor: pointer; border-radius: 4px; text-transform: uppercase; letter-spacing: 2px; font-size: 0.7rem; }
+        button:hover { background: var(--accent); color: var(--bg); }
+    </style>
+</head>
+<body>
+    <a id="back-link" href="../index.html">← /grow</a>
+    <canvas id="canvas"></canvas>
+    <div class="ui">
+        <button onclick="reset()">Reset</button>
+        <button onclick="randomize()">Random</button>
+    </div>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, rows, cols;
+        const size = 12;
+        let grid = [];
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            cols = Math.ceil(width / (size * 1.5));
+            rows = Math.ceil(height / (size * Math.sqrt(3)));
+            grid = Array.from({length: cols}, () => new Uint8Array(rows));
+            randomize();
+        }
+
+        function randomize() {
+            for(let x=0; x<cols; x++) for(let y=0; y<rows; y++) grid[x][y] = Math.random() > 0.8 ? 1 : 0;
+        }
+
+        function getNeighbors(x, y) {
+            let count = 0;
+            // Hex grid neighbors
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+            for(let [dx, dy] of dirs) {
+                let nx = (x + dx + cols) % cols;
+                let ny = (y + dy + rows) % rows;
+                count += grid[nx][ny];
+            }
+            return count;
+        }
+
+        function update() {
+            let next = grid.map(col => new Uint8Array(col));
+            for(let x=0; x<cols; x++) {
+                for(let y=0; y<rows; y++) {
+                    let n = getNeighbors(x, y);
+                    if(grid[x][y] === 1) next[x][y] = (n === 2 || n === 3) ? 1 : 0;
+                    else next[x][y] = (n === 2) ? 1 : 0; // Birth rule
+                }
+            }
+            grid = next;
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0a0a0c';
+            ctx.fillRect(0,0,width,height);
+            for(let x=0; x<cols; x++) {
+                for(let y=0; y<rows; y++) {
+                    if(!grid[x][y]) continue;
+                    let px = x * size * 1.5;
+                    let py = (y + (x % 2) * 0.5) * size * Math.sqrt(3);
+                    ctx.fillStyle = '#00f2ff';
+                    ctx.beginPath();
+                    ctx.arc(px + size, py + size, size/2, 0, Math.PI*2);
+                    ctx.fill();
+                }
+            }
+            update();
+            requestAnimationFrame(draw);
+        }
+
+        function reset() { grid = Array.from({length: cols}, () => new Uint8Array(rows)); }
+        
+        window.addEventListener('resize', init);
+        canvas.addEventListener('mousedown', e => {
+            let x = Math.floor(e.clientX / (size * 1.5));
+            let y = Math.floor(e.clientY / (size * Math.sqrt(3)));
+            if(grid[x]) grid[x][y] = 1;
+        });
+
+        init();
+        draw();
+    </script>
+</body>
+</html>
