@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Mpemba Effect II</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #00f2ff;
+            --text: #e0e0e0;
+            --dim: #666;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            max-width: 600px;
+            padding: 40px;
+            position: relative;
+        }
+        a { color: var(--accent); text-decoration: none; font-size: 0.8rem; letter-spacing: 2px; }
+        h1 { font-family: 'Courier Prime', monospace; color: var(--accent); margin-top: 40px; }
+        p { line-height: 1.8; font-weight: 300; font-size: 1.1rem; }
+        .pixel-art {
+            image-rendering: pixelated;
+            width: 128px;
+            height: 128px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            margin: 20px auto;
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .pixel-art:hover { transform: scale(1.1); box-shadow: 0 0 20px var(--accent); }
+        #tunnel-state { font-family: 'Courier Prime', monospace; color: var(--accent); font-weight: bold; }
+        .back-link { position: absolute; top: 20px; left: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="back-link"><a href="../index.html">← /grow</a></div>
+
+<div class="container">
+    <h1>THE MPEMBA EFFECT II</h1>
+    <p>For centuries, we blamed convection currents and evaporation for why hot water freezes faster than cold. We were looking at the container, not the molecule.</p>
+    
+    <div class="pixel-art" id="iceBlock" onclick="triggerTunneling()">[ ATOM ]</div>
+
+    <p>The truth is found at the sub-atomic gate. Excited, hot molecules possess higher vibrational energy, effectively shortening the "effective barrier" for <span id="tunnel-state">Quantum Tunneling</span>. The water doesn't just lose heat; it bypasses the entropy threshold entirely.</p>
+    
+    <p>Click the atom to force a state transition.</p>
+</div>
+
+<script>
+    function triggerTunneling() {
+        const el = document.getElementById('tunnel-state');
+        const colors = ['#ff0055', '#00ff88', '#00f2ff', '#ffcc00'];
+        el.style.color = colors[Math.floor(Math.random() * colors.length)];
+        el.innerText = "TUNNELING SUCCESSFUL";
+        
+        const block = document.getElementById('iceBlock');
+        block.style.opacity = '0';
+        setTimeout(() => {
+            block.style.opacity = '1';
+            el.innerText = "Quantum Tunneling";
+            el.style.color = '#00f2ff';
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
