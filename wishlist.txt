@@ -194,7 +194,7 @@
 [tool]  Phase Portrait Tracer — draw nullclines on a 2D system and watch equilibria emerge  ✅
 [art]   Hexagonal Automata    — triangular grid Game of Life with six-neighbor birth rules  ✅
 [story] The Mpemba Effect II  — quantum tunneling as the real explanation for anomalous freezing  ✅
-[game]  Notch Apple Meta      — analyze golden apple cooldown windows to execute god-bridge combos
+[game]  Notch Apple Meta      — analyze golden apple cooldown windows to execute god-bridge combos  ✅
 [tool]  Lagrange Multipliers  — slide a constraint curve over a hilltop to find its highest contact
 [art]   Geodesic Dome Mesh    — subdivided icosahedra projected onto spherical wireframes
 [story] Leaning Tower Stable  — how the tower of Pisa stopped leaning due to underground clay creep

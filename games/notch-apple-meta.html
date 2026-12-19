@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notch Apple Meta</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #ffd700;
+            --panel: #16161a;
+            --text: #e0e0e0;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'VT323', monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #nav {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+        a { color: var(--accent); text-decoration: none; font-size: 1.2rem; }
+        .container {
+            margin-top: 80px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            background: var(--panel);
+            padding: 20px;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .apple-pixel {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            margin: 20px auto;
+            position: relative;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: inset -5px -5px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .apple-pixel:active { transform: scale(0.95); }
+        #timer { font-size: 3rem; color: var(--accent); margin: 10px 0; }
+        .btn {
+            background: #222;
+            color: #fff;
+            border: 1px solid var(--accent);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1.2rem;
+            width: 100%;
+        }
+        .status { margin-top: 20px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div id="nav"><a href="../index.html">← /grow</a></div>
+
+<div class="container">
+    <h1>NOTCH APPLE META</h1>
+    <div id="apple" class="apple-pixel"></div>
+    <div id="timer">0.0s</div>
+    <p id="msg">CLICK TO CONSUME & TRACK CD</p>
+    <button class="btn" onclick="resetTimer()">RESET WINDOW</button>
+    <div class="status" id="status">READY TO COMBO</div>
+</div>
+
+<script>
+    let timer = 0;
+    let interval = null;
+    const apple = document.getElementById('apple');
+    const display = document.getElementById('timer');
+    const msg = document.getElementById('msg');
+    const status = document.getElementById('status');
+
+    apple.addEventListener('click', () => {
+        if(interval) return;
+        timer = 5.0;
+        status.innerText = "GOD-BRIDGE WINDOW ACTIVE";
+        status.style.color = "#4f4";
+        interval = setInterval(() => {
+            timer -= 0.1;
+            display.innerText = timer.toFixed(1) + "s";
+            if(timer <= 0) {
+                clearInterval(interval);
+                interval = null;
+                display.innerText = "0.0s";
+                status.innerText = "COOLDOWN OVER - RE-ENGAGE";
+                status.style.color = "#ff4444";
+            }
+        }, 100);
+    });
+
+    function resetTimer() {
+        clearInterval(interval);
+        interval = null;
+        timer = 0;
+        display.innerText = "0.0s";
+        status.innerText = "READY TO COMBO";
+        status.style.color = "#888";
+    }
+</script>
+</body>
+</html>
