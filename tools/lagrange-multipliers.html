@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lagrange Multipliers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --accent: #00f2ff; --text: #e0e0e0; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+        a { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.9rem; z-index: 10; }
+        #canvas-container { position: relative; width: 90vw; max-width: 600px; height: 400px; cursor: crosshair; }
+        canvas { border: 1px solid #333; background: #111; touch-action: none; width: 100%; height: 100%; }
+        .ui { text-align: center; margin-top: 20px; }
+        h1 { font-weight: 300; letter-spacing: 2px; margin: 0 0 10px; }
+        .hint { font-size: 0.8rem; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+<a href="../index.html">← /grow</a>
+
+<div id="canvas-container">
+    <canvas id="viz"></canvas>
+</div>
+
+<div class="ui">
+    <h1>Lagrange Multipliers</h1>
+    <div class="hint">Slide constraint (g=c) to find the tangent contact point</div>
+</div>
+
+<script>
+    const canvas = document.getElementById('viz');
+    const ctx = canvas.getContext('2d');
+    let offset = 0;
+
+    function resize() {
+        canvas.width = canvas.clientWidth * window.devicePixelRatio;
+        canvas.height = canvas.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function f(x, y) { return Math.exp(-(x*x + y*y)/20000); }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const w = canvas.width, h = canvas.height;
+        const cx = w/2, cy = h/2;
+
+        // Draw Contour Lines (Objective Function f)
+        ctx.strokeStyle = '#222';
+        for(let r = 50; r < 300; r += 40) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI*2);
+            ctx.stroke();
+        }
+
+        // Draw Constraint g(x,y) = c
+        ctx.strokeStyle = '#00f2ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const constraintX = -150 + offset;
+        ctx.moveTo(0, h/2 + 100 * Math.sin(0/50 + offset/50));
+        for(let x = 0; x < w; x+=5) {
+            let dy = 100 * Math.sin((x - offset)/50);
+            ctx.lineTo(x, cy + dy);
+        }
+        ctx.stroke();
+
+        // Highlight tangent point (approx)
+        ctx.fillStyle = '#ff00ff';
+        ctx.beginPath();
+        ctx.arc(cx + (offset/2), cy - 100 * Math.cos(offset/50), 6, 0, Math.PI*2);
+        ctx.fill();
+        
+        requestAnimationFrame(draw);
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        offset = (e.clientX / window.innerWidth) * 400 - 200;
+    });
+    
+    canvas.addEventListener('touchmove', (e) => {
+        offset = (e.touches[0].clientX / window.innerWidth) * 400 - 200;
+    });
+
+    draw();
+</script>
+</body>
+</html>
