@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geodesic Dome Mesh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0a0c; color: #fff; font-family: 'Space Mono', monospace; }
+        #canvas { display: block; }
+        .ui { position: absolute; top: 20px; left: 20px; z-index: 10; }
+        a { color: #555; text-decoration: none; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; transition: color 0.3s; }
+        a:hover { color: #fff; }
+        .controls { position: absolute; bottom: 30px; left: 20px; z-index: 10; pointer-events: none; }
+        h1 { font-size: 14px; margin: 0 0 10px 0; font-weight: 400; color: #888; }
+        .hint { font-size: 10px; color: #444; }
+    </style>
+</head>
+<body>
+
+<div class="ui">
+    <a href="../index.html">← /grow</a>
+</div>
+
+<div class="controls">
+    <h1>GEODESIC DOME MESH</h1>
+    <div class="hint">DRAG TO ROTATE • SCROLL TO ZOOM</div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let rotation = { x: 0.5, y: 0.5 };
+    let zoom = 200;
+    let points = [];
+    let edges = [];
+
+    function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+
+    class Vec3 {
+        constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
+        normalize() {
+            const mag = Math.sqrt(this.x*this.x + this.y*this.y + this.z*this.z);
+            this.x /= mag; this.y /= mag; this.z /= mag;
+            return this;
+        }
+    }
+
+    function createIcosahedron(subdivisions) {
+        const t = (1 + Math.sqrt(5)) / 2;
+        let v = [
+            new Vec3(-1, t, 0), new Vec3(1, t, 0), new Vec3(-1, -t, 0), new Vec3(1, -t, 0),
+            new Vec3(0, -1, t), new Vec3(0, 1, t), new Vec3(0, -1, -t), new Vec3(0, 1, -t),
+            new Vec3(t, 0, -1), new Vec3(t, 0, 1), new Vec3(-t, 0, -1), new Vec3(-t, 0, 1)
+        ];
+        let f = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+
+        for(let i=0; i<subdivisions; i++) {
+            let nextF = [];
+            f.forEach(tri => {
+                let a = v[tri[0]], b = v[tri[1]], c = v[tri[2]];
+                let ab = new Vec3((a.x+b.x)/2, (a.y+b.y)/2, (a.z+b.z)/2).normalize();
+                let bc = new Vec3((b.x+c.x)/2, (b.y+c.y)/2, (b.z+c.z)/2).normalize();
+                let ca = new Vec3((c.x+a.x)/2, (c.y+a.y)/2, (c.z+a.z)/2).normalize();
+                let ia = v.length, ib = v.length+1, ic = v.length+2;
+                v.push(ab, bc, ca);
+                nextF.push([tri[0],ia,ic], [tri[1],ib,ia], [tri[2],ic,ib], [ia,ib,ic]);
+            });
+            f = nextF;
+        }
+        points = v;
+        edges = [];
+        const seen = new Set();
+        f.forEach(tri => {
+            [[tri[0],tri[1]], [tri[1],tri[2]], [tri[2],tri[0]]].forEach(e => {
+                let key = e.sort((a,b)=>a-b).join('-');
+                if(!seen.has(key)) { seen.add(key); edges.push(e); }
+            });
+        });
+    }
+
+    function rotate(p, rx, ry) {
+        let x = p.x, y = p.y, z = p.z;
+        let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+        let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+        let x2 = x * Math.cos(ry) + z1 * Math.sin(ry);
+        let z2 = -x * Math.sin(ry) + z1 * Math.cos(ry);
+        return { x: x2, y: y1, z: z2 };
+    }
+
+    function draw() {
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0, 0, width, height);
+        let proj = points.map(p => rotate(p, rotation.x, rotation.y));
+        ctx.strokeStyle = '#333';
+        ctx.beginPath();
+        edges.forEach(e => {
+            let p1 = proj[e[0]], p2 = proj[e[1]];
+            if (p1.z > -0.5 && p2.z > -0.5) {
+                ctx.moveTo(width/2 + p1.x * zoom, height/2 + p1.y * zoom);
+                ctx.lineTo(width/2 + p2.x * zoom, height/2 + p2.y * zoom);
+            }
+        });
+        ctx.stroke();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        edges.forEach(e => {
+            let p1 = proj[e[0]], p2 = proj[e[1]];
+            if (p1.z > 0 || p2.z > 0) {
+                let alpha = (p1.z + p2.z + 2) / 4;
+                ctx.globalAlpha = alpha;
+                ctx.moveTo(width/2 + p1.x * zoom, height/2 + p1.y * zoom);
+                ctx.lineTo(width/2 + p2.x * zoom, height/2 + p2.y * zoom);
+            }
+        });
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        rotation.y += 0.005;
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('mousedown', e => {
+        let lx = e.clientX, ly = e.clientY;
+        const move = e => {
+            rotation.y += (e.clientX - lx) * 0.01;
+            rotation.x += (e.clientY - ly) * 0.01;
+            lx = e.clientX; ly = e.clientY;
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', () => window.removeEventListener('mousemove', move));
+    });
+
+    window.addEventListener('wheel', e => zoom = Math.max(50, zoom - e.deltaY * 0.5));
+    window.addEventListener('resize', resize);
+    
+    resize();
+    createIcosahedron(3);
+    draw();
+</script>
+</body>
+</html>
