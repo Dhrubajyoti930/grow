@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaning Tower Stable</title>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b10;
+            --panel: #161921;
+            --accent: #5ecad4;
+            --text: #d1d5db;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Courier Prime', monospace;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .nav {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.9rem;
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin-top: 60px;
+            background: var(--panel);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #2d3446;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+        }
+
+        .pixel-art {
+            image-rendering: pixelated;
+            width: 128px;
+            height: 128px;
+            margin: 20px auto;
+            display: block;
+            background: #222;
+            border: 4px solid #333;
+        }
+
+        #story-text { margin-bottom: 30px; }
+
+        button {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 12px 24px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.1s;
+        }
+
+        button:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="nav"><a href="../index.html">← /grow</a></div>
+
+    <div class="container">
+        <h1>Leaning Tower Stable</h1>
+        
+        <canvas id="towerCanvas" class="pixel-art" width="32" height="32"></canvas>
+
+        <div id="story-text">
+            For centuries, the tower hung in a precarious embrace with gravity, sinking into the soft, silty clay of Pisa. Engineers trembled as the tilt surpassed five degrees. It was a mechanical ghost story—the ground itself was "creeping," a slow, viscous flow of clay particles rearranging under the crushing weight of marble.
+        </div>
+
+        <button id="stabilizeBtn">Apply Soil Extraction</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('towerCanvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 15;
+
+        function draw(tilt) {
+            ctx.clearRect(0, 0, 32, 32);
+            ctx.fillStyle = "#e0e0e0";
+            // Draw tower
+            ctx.save();
+            ctx.translate(16, 28);
+            ctx.rotate(tilt * Math.PI / 180);
+            ctx.fillRect(-4, -20, 8, 20);
+            ctx.restore();
+            // Draw ground
+            ctx.fillStyle = "#4a3c31";
+            ctx.fillRect(0, 28, 32, 4);
+        }
+
+        draw(angle);
+
+        document.getElementById('stabilizeBtn').addEventListener('click', () => {
+            const text = document.getElementById('story-text');
+            if (angle > 0) {
+                angle -= 3;
+                draw(angle);
+                if (angle <= 0) {
+                    text.innerText = "By carefully removing soil from the high side of the foundation, engineers coaxed the tower into a gentle, controlled descent back toward the vertical. The clay creep was halted. The tower remains, a testament to the fact that sometimes, to stop the fall, you must carefully move the ground beneath.";
+                    document.getElementById('stabilizeBtn').style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
