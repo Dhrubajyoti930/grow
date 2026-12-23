@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Cage Escape</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --red: #ff3e3e; --bg: #0a0a0a; --wall: #1a1a1a; }
+        body { margin: 0; background: var(--bg); color: #fff; font-family: 'VT323', monospace; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: #666; text-decoration: none; font-size: 14px; }
+        #game-container { position: relative; width: 320px; height: 320px; border: 4px solid var(--wall); background: #000; box-shadow: 0 0 20px rgba(255, 62, 62, 0.2); }
+        .cell { position: absolute; width: 40px; height: 40px; box-sizing: border-box; }
+        .player { background: #fff; border-radius: 50%; z-index: 10; transition: 0.1s; }
+        .exit { background: #0f0; box-shadow: 0 0 10px #0f0; }
+        .wall { background: var(--wall); border: 1px solid #333; }
+        #ui { margin-top: 20px; text-align: center; }
+        #heartbeat { color: var(--red); font-family: 'Press Start 2P'; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <a id="back-link" href="../index.html">← /grow</a>
+    <div id="game-container"></div>
+    <div id="ui">
+        <h2 id="status">Escape the Cage</h2>
+        <div id="heartbeat">HEARTBEAT: 100%</div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const status = document.getElementById('status');
+        const heartbeatEl = document.getElementById('heartbeat');
+        let pX = 0, pY = 0, hb = 100;
+
+        const map = [
+            [1,0,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,1],
+            [1,0,1,1,0,1,0,1],
+            [1,0,1,0,0,1,0,1],
+            [1,0,0,0,1,1,0,1],
+            [1,1,1,0,0,0,0,1],
+            [1,0,0,0,1,1,0,1],
+            [1,1,1,0,0,1,2,1]
+        ];
+
+        function draw() {
+            container.innerHTML = '';
+            map.forEach((row, y) => row.forEach((val, x) => {
+                const el = document.createElement('div');
+                el.className = 'cell' + (val === 1 ? ' wall' : val === 2 ? ' exit' : '');
+                el.style.left = (x * 40) + 'px';
+                el.style.top = (y * 40) + 'px';
+                container.appendChild(el);
+            }));
+            const p = document.createElement('div');
+            p.className = 'cell player';
+            p.style.left = (pX * 40) + 'px';
+            p.style.top = (pY * 40) + 'px';
+            container.appendChild(p);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            let nX = pX, nY = pY;
+            if(e.key === 'ArrowUp') nY--; if(e.key === 'ArrowDown') nY++;
+            if(e.key === 'ArrowLeft') nX--; if(e.key === 'ArrowRight') nX++;
+            
+            if(map[nY] && map[nY][nX] !== 1) {
+                pX = nX; pY = nY;
+                hb -= 2;
+                heartbeatEl.innerText = `HEARTBEAT: ${hb}%`;
+                if(map[pY][pX] === 2) status.innerText = "ESCAPED!";
+                else if(hb <= 0) status.innerText = "CAUGHT BY WARDEN";
+                else draw();
+            }
+        });
+
+        draw();
+    </script>
+</body>
+</html>
