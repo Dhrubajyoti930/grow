@@ -199,7 +199,7 @@
 [art]   Geodesic Dome Mesh    — subdivided icosahedra projected onto spherical wireframes  ✅
 [story] Leaning Tower Stable  — how the tower of Pisa stopped leaning due to underground clay creep  ✅
 [game]  Sky Cage Escape       — break out of a redstone prison before the warden locates your heartbeat  ✅
-[tool]  Boolean Algebra Gate  — build NAND trees visually and watch voltage propagate
+[tool]  Boolean Algebra Gate  — build NAND trees visually and watch voltage propagate  ✅
 [art]   Supercell Formation   — rotating mesocyclone thunderheads rendered in turbulent fluid
 [story] The Coastline Paradox — why measuring Britain's coast more precisely makes it infinitely long
 [game]  Pillager Raid Defense — optimize village bell timing and iron golem placement for max kills

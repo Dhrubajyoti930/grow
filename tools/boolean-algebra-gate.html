@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boolean Algebra Gate</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: #16161a;
+            --accent: #00f2ff;
+            --text: #e0e0e0;
+            --off: #333;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        nav { padding: 20px; z-index: 10; }
+        nav a { color: var(--accent); text-decoration: none; font-size: 0.8rem; opacity: 0.7; }
+        #canvas-container { flex-grow: 1; position: relative; cursor: crosshair; }
+        canvas { display: block; }
+        .ui { position: absolute; bottom: 20px; left: 20px; display: flex; gap: 10px; }
+        button {
+            background: var(--panel);
+            border: 1px solid var(--off);
+            color: var(--text);
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<nav><a href="../index.html">← /grow</a></nav>
+
+<div id="canvas-container">
+    <canvas id="gateCanvas"></canvas>
+</div>
+
+<div class="ui">
+    <button onclick="addGate()">ADD NAND GATE</button>
+    <button onclick="reset()">CLEAR</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('gateCanvas');
+    const ctx = canvas.getContext('2d');
+    let gates = [];
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Gate {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.w = 80;
+            this.h = 60;
+            this.inputs = [false, false];
+            this.output = true;
+        }
+
+        update() {
+            this.output = !(this.inputs[0] && this.inputs[1]);
+        }
+
+        draw() {
+            ctx.strokeStyle = this.output ? '#00f2ff' : '#444';
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#16161a';
+            ctx.fillRect(this.x, this.y, this.w, this.h);
+            ctx.strokeRect(this.x, this.y, this.w, this.h);
+            
+            ctx.fillStyle = this.inputs[0] ? '#00f2ff' : '#333';
+            ctx.beginPath(); ctx.arc(this.x, this.y + 15, 5, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = this.inputs[1] ? '#00f2ff' : '#333';
+            ctx.beginPath(); ctx.arc(this.x, this.y + 45, 5, 0, Math.PI*2); ctx.fill();
+            
+            ctx.fillStyle = this.output ? '#00f2ff' : '#333';
+            ctx.beginPath(); ctx.arc(this.x + this.w, this.y + 30, 5, 0, Math.PI*2); ctx.fill();
+            
+            ctx.fillStyle = '#fff';
+            ctx.fillText("NAND", this.x + 15, this.y + 35);
+        }
+    }
+
+    function addGate() {
+        gates.push(new Gate(Math.random() * (canvas.width - 100), Math.random() * (canvas.height - 100)));
+    }
+
+    function reset() { gates = []; }
+
+    canvas.addEventListener('click', (e) => {
+        gates.forEach(g => {
+            if(e.clientX > g.x && e.clientX < g.x + g.w && e.clientY > g.y && e.clientY < g.y + g.h) {
+                if(e.clientY < g.y + 30) g.inputs[0] = !g.inputs[0];
+                else g.inputs[1] = !g.inputs[1];
+            }
+        });
+    });
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        gates.forEach(g => {
+            g.update();
+            g.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+</script>
+</body>
+</html>
