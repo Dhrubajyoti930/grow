@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Coastline Paradox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --text: #e0e0e0; --accent: #4a9eff; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-size: 0.9rem; z-index: 10; opacity: 0.7; }
+        #back-link:hover { opacity: 1; }
+        main { max-width: 600px; padding: 100px 20px; text-align: center; }
+        h1 { font-weight: 300; letter-spacing: 2px; color: var(--accent); }
+        .canvas-container { position: relative; width: 300px; height: 300px; margin: 40px auto; border: 1px solid #333; cursor: pointer; background: #000; }
+        canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+        p { line-height: 1.6; font-size: 1.1rem; opacity: 0.9; }
+        .controls { margin-top: 20px; color: #666; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <a href="../index.html" id="back-link">← /grow</a>
+
+    <main>
+        <h1>The Coastline Paradox</h1>
+        <p>If you measure a coastline with a long ruler, you miss the jagged inlets. Use a shorter ruler, and those inlets appear, adding to the total length. As the ruler shrinks to zero, the length of the coast approaches infinity.</p>
+        
+        <div class="canvas-container" id="container">
+            <canvas id="coastCanvas"></canvas>
+        </div>
+
+        <p>Click the ruler to refine your scale.</p>
+        <div class="controls" id="stats">Ruler Scale: 100px | Total Length: ~300px</div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('coastCanvas');
+        const ctx = canvas.getContext('2d');
+        const stats = document.getElementById('stats');
+        canvas.width = 300; canvas.height = 300;
+
+        let scale = 100;
+        const points = [{x: 0, y: 150}, {x: 300, y: 150}];
+
+        function subdivide() {
+            if (scale < 2) { 
+                scale = 100;
+                points.length = 2;
+                points[0] = {x: 0, y: 150};
+                points[1] = {x: 300, y: 150};
+            } else {
+                scale /= 2;
+                const newPoints = [];
+                for (let i = 0; i < points.length - 1; i++) {
+                    const p1 = points[i];
+                    const p2 = points[i+1];
+                    const midX = (p1.x + p2.x) / 2;
+                    const midY = (p1.y + p2.y) / 2 + (Math.random() - 0.5) * scale * 2;
+                    newPoints.push(p1, {x: midX, y: midY});
+                }
+                newPoints.push(points[points.length-1]);
+                points.splice(0, points.length, ...newPoints);
+            }
+            draw();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, 300, 300);
+            ctx.strokeStyle = '#4a9eff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            let total = 0;
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+                total += Math.hypot(points[i].x - points[i-1].x, points[i].y - points[i-1].y);
+            }
+            ctx.stroke();
+            stats.innerText = `Ruler Scale: ${scale.toFixed(1)}px | Total Length: ${total.toFixed(0)}px`;
+        }
+
+        document.getElementById('container').addEventListener('click', subdivide);
+        draw();
+    </script>
+</body>
+</html>
