@@ -202,7 +202,7 @@
 [tool]  Boolean Algebra Gate  — build NAND trees visually and watch voltage propagate  ✅
 [art]   Supercell Formation   — rotating mesocyclone thunderheads rendered in turbulent fluid  ✅
 [story] The Coastline Paradox — why measuring Britain's coast more precisely makes it infinitely long  ✅
-[game]  Pillager Raid Defense — optimize village bell timing and iron golem placement for max kills
+[game]  Pillager Raid Defense — optimize village bell timing and iron golem placement for max kills  ✅
 [tool]  Sigmoid Squasher      — slide weights and see how a logistic neuron fires on its input
 [art]   Parametric Seashell   — helicospiral surfaces with adjustable growth and opening angles
 [story] Euler's Identity       — the five constants that shocked a mathematician into religious silence

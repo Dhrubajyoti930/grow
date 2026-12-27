@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pillager Raid Defense</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --panel: #16161a; --text: #e0e0e0; --accent: #ff4757; --gold: #f1c40f; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Press+Start+2P', cursive; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        #back-link { position: absolute; top: 10px; left: 10px; color: var(--accent); text-decoration: none; font-size: 10px; }
+        #game-container { position: relative; width: 90vw; max-width: 600px; height: 400px; margin-top: 50px; background: #1a1a20; border: 4px solid #333; overflow: hidden; touch-action: none; }
+        .hud { display: flex; justify-content: space-between; padding: 10px; background: #000; font-size: 10px; }
+        .entity { position: absolute; width: 20px; height: 20px; transition: all 0.1s linear; }
+        #village-bell { bottom: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 30px; background: var(--gold); border-radius: 50% 50% 0 0; cursor: pointer; }
+        .golem { background: #bdc3c7; border: 2px solid #7f8c8d; }
+        .pillager { background: var(--accent); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+        .controls { margin-top: 20px; display: flex; gap: 10px; }
+        button { background: #333; color: white; border: none; padding: 10px; font-family: inherit; cursor: pointer; font-size: 8px; }
+        button:hover { background: #444; }
+    </style>
+</head>
+<body>
+
+<a id="back-link" href="../index.html">← /grow</a>
+
+<div id="game-container">
+    <div class="hud">
+        <span>SCORE: <span id="score">0</span></span>
+        <span>WAVE: <span id="wave">1</span></span>
+    </div>
+    <div id="game-area" style="position: relative; width: 100%; height: 370px;">
+        <div id="village-bell" onclick="ringBell()"></div>
+    </div>
+</div>
+
+<div class="controls">
+    <button onclick="placeGolem()">PLACE GOLEM (50pts)</button>
+</div>
+
+<script>
+    let score = 0;
+    let wave = 1;
+    const container = document.getElementById('game-area');
+    const scoreEl = document.getElementById('score');
+    let golems = [];
+    let pillagers = [];
+
+    function placeGolem() {
+        if (score >= 50) {
+            score -= 50;
+            const g = document.createElement('div');
+            g.className = 'entity golem';
+            g.style.left = Math.random() * 80 + '%';
+            g.style.bottom = '30px';
+            container.appendChild(g);
+            golems.push({el: g, x: parseFloat(g.style.left)});
+            updateScore();
+        }
+    }
+
+    function ringBell() {
+        pillagers.forEach(p => {
+            if (p.active) {
+                p.active = false;
+                p.el.remove();
+                score += 10;
+            }
+        });
+        updateScore();
+    }
+
+    function updateScore() { scoreEl.innerText = score; }
+
+    function spawnPillager() {
+        const p = document.createElement('div');
+        p.className = 'entity pillager';
+        p.style.top = '0px';
+        p.style.left = Math.random() * 90 + '%';
+        container.appendChild(p);
+        pillagers.push({el: p, y: 0, active: true});
+    }
+
+    function gameLoop() {
+        if (Math.random() < 0.05 + (wave * 0.01)) spawnPillager();
+        
+        pillagers.forEach((p, index) => {
+            if (!p.active) return;
+            p.y += 1 + (wave * 0.2);
+            p.el.style.top = p.y + 'px';
+            if (p.y > 350) {
+                p.active = false;
+                p.el.remove();
+            }
+        });
+        requestAnimationFrame(gameLoop);
+    }
+
+    setInterval(() => wave++, 10000);
+    gameLoop();
+</script>
+</body>
+</html>
