@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigmoid Squasher</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: #16161a;
+            --accent: #00f2ff;
+            --text: #e1e1e6;
+            --dim: #666675;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--dim);
+            text-decoration: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            transition: color 0.3s;
+        }
+        .back-link:hover { color: var(--accent); }
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: var(--panel);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #2a2a32;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h1 { font-family: 'Space Mono', monospace; font-size: 1.2rem; margin-bottom: 2rem; color: var(--accent); }
+        .vis {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+        .bar { width: 40px; background: var(--accent); transition: height 0.1s; border-radius: 2px 2px 0 0; }
+        .controls { display: flex; flex-direction: column; gap: 1.5rem; }
+        .ctrl { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+        input[type=range] {
+            appearance: none;
+            background: #2a2a32;
+            height: 4px;
+            border-radius: 2px;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .val { font-family: 'Space Mono', monospace; font-size: 1.2rem; text-align: center; margin-top: 10px; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+<a href="../index.html" class="back-link">← /grow</a>
+
+<div class="container">
+    <h1>Sigmoid Squasher</h1>
+    
+    <div class="vis">
+        <div id="bar" class="bar" style="height: 50%"></div>
+    </div>
+
+    <div class="controls">
+        <div class="ctrl">
+            <label>Input (x): <span id="x-val">0.0</span></label>
+            <input type="range" id="x" min="-10" max="10" step="0.1" value="0">
+        </div>
+        <div class="ctrl">
+            <label>Weight (w): <span id="w-val">1.0</span></label>
+            <input type="range" id="w" min="-5" max="5" step="0.1" value="1">
+        </div>
+        <div class="ctrl">
+            <label>Bias (b): <span id="b-val">0.0</span></label>
+            <input type="range" id="b" min="-5" max="5" step="0.1" value="0">
+        </div>
+    </div>
+    <div class="val" id="output">0.50</div>
+</div>
+
+<script>
+    const xIn = document.getElementById('x');
+    const wIn = document.getElementById('w');
+    const bIn = document.getElementById('b');
+    const bar = document.getElementById('bar');
+    const out = document.getElementById('output');
+
+    function update() {
+        const x = parseFloat(xIn.value);
+        const w = parseFloat(wIn.value);
+        const b = parseFloat(bIn.value);
+        
+        document.getElementById('x-val').textContent = x.toFixed(1);
+        document.getElementById('w-val').textContent = w.toFixed(1);
+        document.getElementById('b-val').textContent = b.toFixed(1);
+
+        const z = (x * w) + b;
+        const sigmoid = 1 / (1 + Math.exp(-z));
+        
+        out.textContent = sigmoid.toFixed(4);
+        bar.style.height = (sigmoid * 100) + '%';
+    }
+
+    [xIn, wIn, bIn].forEach(el => el.addEventListener('input', update));
+    update();
+</script>
+</body>
+</html>
