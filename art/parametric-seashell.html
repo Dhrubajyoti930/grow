@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parametric Seashell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #0a0a0c; color: #e0e0e0; font-family: 'Space Grotesk', sans-serif; overflow: hidden; }
+        #canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: grab; }
+        .ui { position: absolute; bottom: 30px; left: 30px; background: rgba(0,0,0,0.6); padding: 20px; border: 1px solid #333; border-radius: 8px; backdrop-filter: blur(10px); z-index: 10; width: 220px; }
+        .nav { position: absolute; top: 20px; left: 20px; z-index: 10; }
+        a { color: #888; text-decoration: none; font-size: 12px; letter-spacing: 1px; transition: 0.3s; }
+        a:hover { color: #fff; }
+        label { display: block; font-size: 10px; text-transform: uppercase; margin-bottom: 5px; color: #666; }
+        input { width: 100%; margin-bottom: 15px; accent-color: #4a9eff; }
+        h1 { font-size: 14px; margin: 0 0 15px 0; font-weight: 500; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="nav"><a href="../index.html">← /grow</a></div>
+
+<div class="ui">
+    <h1>PARAMETRIC SHELL</h1>
+    <label>Growth Rate</label>
+    <input type="range" id="growth" min="1.01" max="1.2" step="0.001" value="1.08">
+    <label>Opening Angle</label>
+    <input type="range" id="angle" min="0.1" max="1.5" step="0.01" value="0.4">
+    <label>Rotation</label>
+    <input type="range" id="rot" min="0" max="6.28" step="0.01" value="0">
+</div>
+
+<div id="canvas-container"></div>
+
+<script>
+    const container = document.getElementById('canvas-container');
+    const canvas = document.createElement('canvas');
+    container.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+
+    let w, h;
+    const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    function draw() {
+        ctx.fillStyle = '#0a0a0c';
+        ctx.fillRect(0, 0, w, h);
+
+        const growth = parseFloat(document.getElementById('growth').value);
+        const angleStep = parseFloat(document.getElementById('angle').value);
+        const baseRot = parseFloat(document.getElementById('rot').value);
+
+        ctx.strokeStyle = '#4a9eff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+
+        let x = w / 2;
+        let y = h / 2;
+        let radius = 2;
+        let angle = 0;
+
+        for (let i = 0; i < 300; i++) {
+            const px = x + Math.cos(angle + baseRot) * radius;
+            const py = y + Math.sin(angle + baseRot) * radius;
+            
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+
+            radius *= growth;
+            angle += angleStep;
+        }
+        ctx.stroke();
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+</script>
+</body>
+</html>
