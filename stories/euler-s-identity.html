@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euler's Identity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --accent: #d4af37;
+            --text: #e0e0e0;
+            --muted: #666;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover { color: var(--accent); }
+
+        .container {
+            max-width: 600px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .pixel-art {
+            image-rendering: pixelated;
+            width: 128px;
+            height: 128px;
+            margin: 20px auto;
+            background: radial-gradient(circle, #222 0%, #0a0a0c 70%);
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .pixel-art:hover { transform: scale(1.05); }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+        }
+
+        #story {
+            font-size: 1.2rem;
+            min-height: 200px;
+        }
+
+        .constants {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            font-family: 'Space Mono', monospace;
+            color: var(--accent);
+        }
+
+        button {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        button:hover { background: var(--accent); color: var(--bg); }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <a href="../index.html" class="back-link">← /grow</a>
+
+    <div class="container">
+        <h1>Euler's Identity</h1>
+        
+        <div class="pixel-art" id="canvas">π</div>
+
+        <div id="story">
+            Leonhard Euler stared at the parchment. Five numbers. Five disparate branches of mathematics. 
+            The additive identity, the multiplicative identity, the base of natural logarithms, the imaginary unit, and the circle's ratio.
+        </div>
+
+        <div id="controls">
+            <button onclick="nextStep()">Contemplate</button>
+        </div>
+
+        <div class="constants" id="const-bar"></div>
+    </div>
+
+    <script>
+        const storyParts = [
+            "He saw them scattered: 0, 1, e, i, π. They seemed like ghosts of different worlds, unrelated and cold.",
+            "He began to weave them. He linked the geometry of the circle to the growth of interest, the logic of the complex plane to the void of zero.",
+            "Suddenly, the veil tore. They were not five. They were one. A single, elegant chord vibrating in the architecture of reality.",
+            "e^iπ + 1 = 0",
+            "He set his quill down. The silence that followed was not merely the absence of sound, but the presence of a truth so absolute, it rendered all further speech a sacrilege."
+        ];
+
+        const icons = ["0", "1", "e", "i", "π"];
+        let step = 0;
+
+        function nextStep() {
+            if (step < storyParts.length) {
+                document.getElementById('story').innerText = storyParts[step];
+                
+                if (step < icons.length) {
+                    const span = document.createElement('span');
+                    span.innerText = icons[step];
+                    document.getElementById('const-bar').appendChild(span);
+                    document.getElementById('canvas').innerText = icons[step];
+                } else {
+                    document.getElementById('canvas').innerText = "Ω";
+                    document.getElementById('controls').classList.add('hidden');
+                }
+                step++;
+            }
+        }
+    </script>
+</body>
+</html>

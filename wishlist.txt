@@ -205,7 +205,7 @@
 [game]  Pillager Raid Defense — optimize village bell timing and iron golem placement for max kills  ✅
 [tool]  Sigmoid Squasher      — slide weights and see how a logistic neuron fires on its input  ✅
 [art]   Parametric Seashell   — helicospiral surfaces with adjustable growth and opening angles  ✅
-[story] Euler's Identity       — the five constants that shocked a mathematician into religious silence
+[story] Euler's Identity       — the five constants that shocked a mathematician into religious silence  ✅
 [game]  Sky Wars Psychology   — read opponent movement patterns to predict bridging direction
 [tool]  Simplex Method Viz    — hop between vertices of a polytope to minimize a linear objective
 [art]   Barnsley Fern Chaos   — four affine transforms randomly iterated into a photorealistic frond
