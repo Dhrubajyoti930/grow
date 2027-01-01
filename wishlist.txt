@@ -207,7 +207,7 @@
 [art]   Parametric Seashell   — helicospiral surfaces with adjustable growth and opening angles  ✅
 [story] Euler's Identity       — the five constants that shocked a mathematician into religious silence  ✅
 [game]  Sky Wars Psychology   — read opponent movement patterns to predict bridging direction  ✅
-[tool]  Simplex Method Viz    — hop between vertices of a polytope to minimize a linear objective
+[tool]  Simplex Method Viz    — hop between vertices of a polytope to minimize a linear objective  ✅
 [art]   Barnsley Fern Chaos   — four affine transforms randomly iterated into a photorealistic frond
 [story] The Bell Curve Wars   — the 30-year political firestorm ignited by one statistics textbook
 [game]  Nether Escape Gauntlet — sprint through a bastion without triggering piglin aggro

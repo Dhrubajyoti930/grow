@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simplex Method Viz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0a0a0c; --accent: #00ff9d; --panel: #16161a; --text: #e0e0e0; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+        #back-link { position: absolute; top: 20px; left: 20px; color: var(--accent); text-decoration: none; font-family: 'IBM Plex Mono'; font-size: 0.8rem; }
+        .container { width: 100%; max-width: 600px; background: var(--panel); padding: 24px; border-radius: 12px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { margin: 0 0 20px; font-weight: 600; font-size: 1.5rem; color: var(--accent); }
+        canvas { background: #000; width: 100%; height: 300px; border-radius: 8px; cursor: crosshair; margin-bottom: 20px; }
+        .controls { display: grid; gap: 10px; }
+        button { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 10px; cursor: pointer; border-radius: 4px; transition: 0.3s; font-family: 'IBM Plex Mono'; }
+        button:hover { background: var(--accent); color: #000; }
+        .stats { font-family: 'IBM Plex Mono'; font-size: 0.9rem; margin-top: 15px; color: #888; }
+    </style>
+</head>
+<body>
+    <a id="back-link" href="../index.html">← /grow</a>
+    <div class="container">
+        <h1>Simplex Method Viz</h1>
+        <canvas id="polytope"></canvas>
+        <div class="controls">
+            <button id="nextBtn">Next Iteration (Pivot)</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+        <div class="stats" id="status">Current Vertex: (0, 0) | Objective: 0</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('polytope');
+        const ctx = canvas.getContext('2d');
+        const status = document.getElementById('status');
+        
+        // Polytope vertices (Convex Hull)
+        const pts = [{x:50, y:250}, {x:200, y:250}, {x:350, y:150}, {x:300, y:50}, {x:100, y:80}];
+        const objFunc = (p) => -1 * (p.x/50 + p.y/30); // Minimizing -1 * (x+y) acts as maximizing x+y
+        
+        let path = [0, 1, 2, 3]; // Simplex path
+        let currentIdx = 0;
+
+        function draw() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Polytope
+            ctx.beginPath();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.stroke();
+
+            // Draw current path
+            ctx.beginPath();
+            ctx.strokeStyle = '#00ff9d';
+            for(let i=0; i<=currentIdx; i++) {
+                let p = pts[path[i]];
+                i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+            }
+            ctx.stroke();
+
+            // Draw vertices
+            pts.forEach((p, i) => {
+                ctx.fillStyle = (i === path[currentIdx]) ? '#00ff9d' : '#444';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, Math.PI*2);
+                ctx.fill();
+            });
+        }
+
+        document.getElementById('nextBtn').onclick = () => {
+            if(currentIdx < path.length - 1) {
+                currentIdx++;
+                let p = pts[path[currentIdx]];
+                status.innerText = `Current Vertex: (${p.x}, ${p.y}) | Value: ${Math.round(objFunc(p)*100)/100}`;
+                draw();
+            }
+        };
+
+        document.getElementById('resetBtn').onclick = () => {
+            currentIdx = 0;
+            status.innerText = "Current Vertex: (0, 0) | Objective: 0";
+            draw();
+        };
+
+        window.onload = draw;
+    </script>
+</body>
+</html>
