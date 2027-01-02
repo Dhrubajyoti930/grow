@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barnsley Fern Chaos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0c;
+            color: #e0e0e0;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+        a {
+            color: #4a9eff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+        a:hover { opacity: 0.7; }
+        canvas {
+            width: 100vmin;
+            height: 100vmin;
+            image-rendering: pixelated;
+        }
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            text-align: right;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <a href="../index.html">← /grow</a>
+    </div>
+
+    <canvas id="fernCanvas"></canvas>
+
+    <div class="controls">
+        Iteration Mode: Stochastic Chaos
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fernCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = 800;
+        canvas.height = 800;
+
+        let x = 0, y = 0;
+        const iterationsPerFrame = 500;
+
+        function draw() {
+            ctx.fillStyle = '#0a0a0c05'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#2ecc71';
+
+            for (let i = 0; i < iterationsPerFrame; i++) {
+                let nextX, nextY;
+                let r = Math.random();
+
+                if (r < 0.01) {
+                    nextX = 0;
+                    nextY = 0.16 * y;
+                } else if (r < 0.86) {
+                    nextX = 0.85 * x + 0.04 * y;
+                    nextY = -0.04 * x + 0.85 * y + 1.6;
+                } else if (r < 0.93) {
+                    nextX = 0.2 * x - 0.26 * y;
+                    nextY = 0.23 * x + 0.22 * y + 1.6;
+                } else {
+                    nextX = -0.15 * x + 0.28 * y;
+                    nextY = 0.26 * x + 0.24 * y + 0.44;
+                }
+
+                x = nextX;
+                y = nextY;
+
+                let plotX = canvas.width / 2 + x * canvas.width / 11;
+                let plotY = canvas.height - y * canvas.height / 11 - 50;
+
+                ctx.fillRect(plotX, plotY, 1, 1);
+            }
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    </script>
+</body>
+</html>
